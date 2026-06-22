@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Bolão Copa 2026 — Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #21253a;
+      --border: #2e3249;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --get: #22c55e;
+      --post: #3b82f6;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      width: 260px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .logo span { color: var(--blue); }
+
+    .version {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    nav h3 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin: 20px 0 8px;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    nav a:hover { background: var(--surface2); color: var(--text); }
+    nav a .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .get-badge  { background: #14532d; color: var(--green); }
+    .post-badge { background: #1e3a8a; color: var(--blue); }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      padding: 48px 56px;
+      max-width: 900px;
+    }
+
+    h1 { font-size: 28px; font-weight: 700; }
+    h1 small { font-size: 14px; font-weight: 400; color: var(--muted); display: block; margin-top: 6px; }
+
+    .intro {
+      margin: 24px 0 48px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .intro strong { color: var(--text); }
+    .intro code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: var(--surface2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--blue);
+    }
+
+    /* ── Section ── */
+    .section { margin-bottom: 60px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Endpoint card ── */
+    .endpoint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .endpoint-header:hover { background: var(--surface2); }
+
+    .method {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 5px;
+      min-width: 48px;
+      text-align: center;
+    }
+    .method.get  { background: #14532d; color: var(--green); }
+    .method.post { background: #1e3a8a; color: var(--blue); }
+
+    .path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .lock-badge {
+      font-size: 11px;
+      color: var(--orange);
+      border: 1px solid #78350f;
+      background: #1c1208;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .endpoint-body {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Block labels ── */
+    .block-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Code block ── */
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: #0a0c14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      line-height: 1.7;
+      white-space: pre;
+    }
+
+    .k  { color: #c084fc; }  /* keyword */
+    .s  { color: #86efac; }  /* string */
+    .n  { color: #7dd3fc; }  /* number */
+    .c  { color: #6b7280; }  /* comment */
+    .t  { color: #f9a8d4; }  /* type */
+    .p  { color: #e2e8f0; }  /* punctuation */
+    .kw { color: #fbbf24; }  /* key */
+
+    /* ── Rules list ── */
+    .rules {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rules li {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .rules li::before { content: '→'; color: var(--blue); flex-shrink: 0; }
+    .rules li strong { color: var(--text); }
+
+    /* ── Status table ── */
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .status-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      padding: 0 12px 10px;
+    }
+    .status-table td {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .status-table td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .status-table tr:hover td { background: var(--surface2); }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .chip-200 { background: #14532d; color: var(--green); }
+    .chip-201 { background: #14532d; color: var(--green); }
+    .chip-400 { background: #7f1d1d; color: var(--red); }
+    .chip-401 { background: #7f1d1d; color: var(--red); }
+    .chip-404 { background: #7f1d1d; color: var(--red); }
+    .chip-409 { background: #78350f; color: var(--orange); }
+
+    /* ── Types section ── */
+    .types-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) { .types-grid { grid-template-columns: 1fr; } }
+
+    .type-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .type-card-header {
+      padding: 10px 16px;
+      background: var(--surface2);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--purple);
+      border-bottom: 1px solid var(--border);
+    }
+    .type-card pre { border: none; border-radius: 0; background: transparent; }
+
+    /* ── Auth flow ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+    .flow-step {
+      font-size: 12.5px;
+      padding: 6px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .flow-arrow {
+      font-size: 16px;
+      color: var(--blue);
+      padding: 0 8px;
+    }
+
+    /* ── Scoring ── */
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .score-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 12px 10px;
+      letter-spacing: .08em;
+    }
+    .score-table td { padding: 9px 12px; border-top: 1px solid var(--border); color: var(--muted); }
+    .score-table td strong { color: var(--text); }
+    .pts {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .pts-3 { color: var(--green); }
+    .pts-1 { color: var(--blue); }
+    .pts-0 { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<nav>
+  <div class="logo">⚽ Bolão <span>Copa 2026</span></div>
+  <div class="version">API v1.0 · REST · JSON</div>
+
+  <h3>Autenticação</h3>
+  <a href="#auth-google"><span class="badge post-badge">POST</span> /auth/google</a>
+
+  <h3>Jogos</h3>
+  <a href="#games-list"><span class="badge get-badge">GET</span> /games</a>
+  <a href="#games-sync"><span class="badge post-badge">POST</span> /games/sync</a>
+
+  <h3>Palpites</h3>
+  <a href="#predictions-create"><span class="badge post-badge">POST</span> /predictions</a>
+
+  <h3>Ranking</h3>
+  <a href="#ranking"><span class="badge get-badge">GET</span> /ranking</a>
+
+  <h3>Referência</h3>
+  <a href="#types">TypeScript Types</a>
+  <a href="#scoring">Sistema de Pontos</a>
+  <a href="#errors">Erros</a>
+</nav>
+
+<!-- ── Main ── -->
+<main>
+  <h1>API Bolão Copa 2026 <small>Documentação dos endpoints disponíveis</small></h1>
+
+  <div class="intro">
+    <strong>Base URL:</strong> <code>http://localhost:3000/api</code><br><br>
+    Todos os endpoints (exceto <code>POST /auth/google</code>) exigem autenticação via
+    <strong>Bearer Token</strong>. Inclua o header:<br>
+    <code>Authorization: Bearer &lt;token&gt;</code><br><br>
+    O token é obtido no endpoint de autenticação Google e expira em <strong>7 dias</strong>.
+    Dados dos jogos são sincronizados com a API pública <strong>football-data.org</strong> todos os dias às <strong>06h00</strong>.
+  </div>
+
+  <!-- ─────────── AUTH ─────────── -->
+  <div class="section" id="auth">
+    <div class="section-title">Autenticação</div>
+
+    <div class="endpoint" id="auth-google">
+      <div class="endpoint-header">
+        <span class="method post">POST</span>
+        <span class="path">/auth/google</span>
+        <span class="desc">Autenticar com Google e obter JWT</span>
+      </div>
+      <div class="endpoint-body">
+
+        <div>
+          <div class="block-label">Fluxo</div>
+          <div class="flow">
+            <div class="flow-step">Frontend login Google</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Recebe <code>credential</code></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">POST /auth/google</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">JWT próprio (7d)</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block-label">Request Body</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"credential"</span><span class="p">:</span> <span class="s">"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."</span>  <span class="c">// Google ID Token</span>
+<span class="p">}</span></pre>
+        </div>
+
+        <div>
+          <div class="block-label">Response 200</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"token"</span><span class="p">:</span>  <span class="s">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span><span class="p">,</span>  <span class="c">// JWT — use como Bearer</span>
+  <span class="kw">"user"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="kw">"id"</span><span class="p">:</span>      <span class="s">"3fa85f64-5717-4562-b3fc-2c963f66afa6"</span><span class="p">,</span>
+    <span class="kw">"name"</span><span class="p">:</span>    <span class="s">"João Silva"</span><span class="p">,</span>
+    <span class="kw">"email"</span><span class="p">:</span>   <span class="s">"joao@gmail.com"</span><span class="p">,</span>
+    <span class="kw">"picture"</span><span class="p">:</span> <span class="s">"https://lh3.googleusercontent.com/..."</span>
+  <span class="p">}</span>
+<span class="p">}</span></pre>
+        </div>
+
+        <div>
+          <div class="block-label">Erros</div>
+          <table class="status-table">
+            <tr><th>Status</th><th>Quando ocorre</th></tr>
+            <tr><td><span class="chip chip-400">400</span></td><td>Body inválido — campo <code>credential</code> ausente</td></tr>
+            <tr><td><span class="chip chip-401">401</span></td><td>Token Google inválido ou expirado / Client ID divergente</td></tr>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── GAMES ─────────── -->
+  <div class="section" id="games">
+    <div class="section-title">Jogos</div>
+
+    <div class="endpoint" id="games-list">
+      <div class="endpoint-header">
+        <span class="method get">GET</span>
+        <span class="path">/games</span>
+        <span class="lock-badge">🔒 Bearer</span>
+        <span class="desc">Lista todos os jogos com palpite do usuário</span>
+      </div>
+      <div class="endpoint-body">
+
+        <div>
+          <div class="block-label">Response 200</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"games"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="kw">"id"</span><span class="p">:</span>             <span class="s">"uuid"</span><span class="p">,</span>
+      <span class="kw">"date"</span><span class="p">:</span>           <span class="s">"2026-06-11T20:00:00.000Z"</span><span class="p">,</span>
+      <span class="kw">"stage"</span><span class="p">:</span>          <span class="s">"GROUP_STAGE"</span><span class="p">,</span>          <span class="c">// ou ROUND_OF_16, QUARTER_FINALS...</span>
+      <span class="kw">"group"</span><span class="p">:</span>          <span class="s">"GROUP_A"</span><span class="p">,</span>             <span class="c">// null nas fases eliminatórias</span>
+      <span class="kw">"matchday"</span><span class="p">:</span>       <span class="n">1</span><span class="p">,</span>
+      <span class="kw">"homeTeam"</span><span class="p">:</span>       <span class="p">{</span> <span class="kw">"name"</span><span class="p">:</span> <span class="s">"México"</span><span class="p">,</span>    <span class="kw">"flag"</span><span class="p">:</span> <span class="s">"https://crests.football-data.org/..."</span> <span class="p">},</span>
+      <span class="kw">"awayTeam"</span><span class="p">:</span>       <span class="p">{</span> <span class="kw">"name"</span><span class="p">:</span> <span class="s">"Argentina"</span><span class="p">,</span> <span class="kw">"flag"</span><span class="p">:</span> <span class="s">"https://crests.football-data.org/..."</span> <span class="p">},</span>
+      <span class="kw">"teamsConfirmed"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span>                  <span class="c">// false = times ainda não definidos</span>
+      <span class="kw">"finished"</span><span class="p">:</span>       <span class="n">true</span><span class="p">,</span>
+      <span class="kw">"result"</span><span class="p">:</span>         <span class="p">{</span> <span class="kw">"home"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span> <span class="kw">"away"</span><span class="p">:</span> <span class="n">2</span> <span class="p">},</span>  <span class="c">// null se não terminou</span>
+      <span class="kw">"prediction"</span><span class="p">:</span>     <span class="p">{</span>                        <span class="c">// null se usuário não apostou</span>
+        <span class="kw">"homeScore"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span>
+        <span class="kw">"awayScore"</span><span class="p">:</span> <span class="n">2</span><span class="p">,</span>
+        <span class="kw">"status"</span><span class="p">:</span>    <span class="s">"correct_exact"</span><span class="p">,</span>         <span class="c">// correct_exact | correct_winner | wrong | pending</span>
+        <span class="kw">"points"</span><span class="p">:</span>    <span class="n">3</span>
+      <span class="p">}</span>
+    <span class="p">}</span>
+  <span class="p">],</span>
+  <span class="kw">"summary"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="kw">"total"</span><span class="p">:</span>     <span class="n">104</span><span class="p">,</span>
+    <span class="kw">"played"</span><span class="p">:</span>    <span class="n">32</span><span class="p">,</span>
+    <span class="kw">"remaining"</span><span class="p">:</span> <span class="n">72</span>
+  <span class="p">}</span>
+<span class="p">}</span></pre>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="endpoint" id="games-sync">
+      <div class="endpoint-header">
+        <span class="method post">POST</span>
+        <span class="path">/games/sync</span>
+        <span class="lock-badge">🔒 Bearer</span>
+        <span class="desc">Força sincronização manual dos dados da Copa</span>
+      </div>
+      <div class="endpoint-body">
+        <div>
+          <div class="block-label">Sem body</div>
+          <ul class="rules">
+            <li>Busca todos os jogos em <strong>football-data.org</strong> e atualiza o banco (upsert)</li>
+            <li>A sincronização automática ocorre todo dia às <strong>06h00</strong></li>
+          </ul>
+        </div>
+        <div>
+          <div class="block-label">Response 200</div>
+          <pre><span class="p">{</span> <span class="kw">"message"</span><span class="p">:</span> <span class="s">"Games synchronized successfully"</span> <span class="p">}</span></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────────── PREDICTIONS ─────────── -->
+  <div class="section" id="predictions">
+    <div class="section-title">Palpites</div>
+
+    <div class="endpoint" id="predictions-create">
+      <div class="endpoint-header">
+        <span class="method post">POST</span>
+        <span class="path">/predictions</span>
+        <span class="lock-badge">🔒 Bearer</span>
+        <span class="desc">Registrar ou atualizar palpite em um jogo</span>
+      </div>
+      <div class="endpoint-body">
+
+        <div>
+          <div class="block-label">Regras de negócio</div>
+          <ul class="rules">
+            <li>Apenas <strong>um palpite por jogo</strong> — chamadas repetidas atualizam o palpite existente</li>
+            <li>Retorna <strong>409</strong> se a data do jogo já passou (<code>utcDate ≤ agora</code>)</li>
+            <li>Retorna <strong>400</strong> se os times ainda não foram confirmados (<code>teamsConfirmed: false</code>)</li>
+            <li>Retorna <strong>404</strong> se o <code>gameId</code> não existe</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="block-label">Request Body</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"gameId"</span><span class="p">:</span>    <span class="s">"3fa85f64-5717-4562-b3fc-2c963f66afa6"</span><span class="p">,</span>  <span class="c">// UUID do jogo</span>
+  <span class="kw">"homeScore"</span><span class="p">:</span> <span class="n">2</span><span class="p">,</span>                                        <span class="c">// inteiro >= 0</span>
+  <span class="kw">"awayScore"</span><span class="p">:</span> <span class="n">1</span>                                         <span class="c">// inteiro >= 0</span>
+<span class="p">}</span></pre>
+        </div>
+
+        <div>
+          <div class="block-label">Response 201</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"id"</span><span class="p">:</span>         <span class="s">"uuid"</span><span class="p">,</span>
+  <span class="kw">"gameId"</span><span class="p">:</span>     <span class="s">"uuid"</span><span class="p">,</span>
+  <span class="kw">"homeScore"</span><span class="p">:</span>  <span class="n">2</span><span class="p">,</span>
+  <span class="kw">"awayScore"</span><span class="p">:</span>  <span class="n">1</span><span class="p">,</span>
+  <span class="kw">"status"</span><span class="p">:</span>     <span class="s">"pending"</span><span class="p">,</span>   <span class="c">// pontuação só calculada após o jogo terminar</span>
+  <span class="kw">"points"</span><span class="p">:</span>     <span class="n">0</span><span class="p">,</span>
+  <span class="kw">"createdAt"</span><span class="p">:</span>  <span class="s">"2026-06-10T14:32:00.000Z"</span><span class="p">,</span>
+  <span class="kw">"updatedAt"</span><span class="p">:</span>  <span class="s">"2026-06-10T14:32:00.000Z"</span>
+<span class="p">}</span></pre>
+        </div>
+
+        <div>
+          <div class="block-label">Erros</div>
+          <table class="status-table">
+            <tr><th>Status</th><th>Quando ocorre</th></tr>
+            <tr><td><span class="chip chip-400">400</span></td><td>Body inválido ou times do jogo ainda não definidos</td></tr>
+            <tr><td><span class="chip chip-401">401</span></td><td>Token ausente ou inválido</td></tr>
+            <tr><td><span class="chip chip-404">404</span></td><td>Jogo não encontrado</td></tr>
+            <tr><td><span class="chip chip-409">409</span></td><td>Jogo já iniciou — prazo encerrado</td></tr>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── RANKING ─────────── -->
+  <div class="section" id="ranking-section">
+    <div class="section-title">Ranking</div>
+
+    <div class="endpoint" id="ranking">
+      <div class="endpoint-header">
+        <span class="method get">GET</span>
+        <span class="path">/ranking</span>
+        <span class="lock-badge">🔒 Bearer</span>
+        <span class="desc">Classificação dos participantes por pontuação</span>
+      </div>
+      <div class="endpoint-body">
+
+        <div>
+          <div class="block-label">Critérios de ordenação</div>
+          <ul class="rules">
+            <li>Primário: <strong>pontos totais</strong> (decrescente)</li>
+            <li>Desempate: <strong>quantidade de placares exatos</strong> (decrescente)</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="block-label">Response 200</div>
+          <pre><span class="p">{</span>
+  <span class="kw">"ranking"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="kw">"position"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span>
+      <span class="kw">"user"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="kw">"id"</span><span class="p">:</span>      <span class="s">"uuid"</span><span class="p">,</span>
+        <span class="kw">"name"</span><span class="p">:</span>    <span class="s">"João Silva"</span><span class="p">,</span>
+        <span class="kw">"picture"</span><span class="p">:</span> <span class="s">"https://lh3.googleusercontent.com/..."</span>
+      <span class="p">},</span>
+      <span class="kw">"points"</span><span class="p">:</span> <span class="n">15</span><span class="p">,</span>
+      <span class="kw">"stats"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="kw">"exactScores"</span><span class="p">:</span>    <span class="n">4</span><span class="p">,</span>  <span class="c">// placar exato → 25 pts cada</span>
+        <span class="kw">"winnerAndDiff"</span><span class="p">:</span>  <span class="n">2</span><span class="p">,</span>  <span class="c">// vencedor + saldo → 15 pts cada</span>
+        <span class="kw">"correctWinners"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span>  <span class="c">// vencedor ou empate → 10 pts cada</span>
+        <span class="kw">"penaltyWinners"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span>  <span class="c">// pênaltis acertado → 5 pts (mata-mata)</span>
+        <span class="kw">"wrong"</span><span class="p">:</span>          <span class="n">2</span><span class="p">,</span>  <span class="c">// errou → 0 pts</span>
+        <span class="kw">"pending"</span><span class="p">:</span>        <span class="n">5</span>   <span class="c">// jogos ainda não terminados</span>
+      <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="kw">"position"</span><span class="p">:</span> <span class="n">2</span><span class="p">,</span>
+      <span class="kw">"user"</span><span class="p">:</span> <span class="p">{</span> <span class="kw">"id"</span><span class="p">:</span> <span class="s">"uuid"</span><span class="p">,</span> <span class="kw">"name"</span><span class="p">:</span> <span class="s">"Maria"</span><span class="p">,</span> <span class="kw">"picture"</span><span class="p">:</span> <span class="s">"..."</span> <span class="p">},</span>
+      <span class="kw">"points"</span><span class="p">:</span> <span class="n">12</span><span class="p">,</span>
+      <span class="kw">"stats"</span><span class="p">:</span> <span class="p">{</span> <span class="kw">"exactScores"</span><span class="p">:</span> <span class="n">2</span><span class="p">,</span> <span class="kw">"correctWinners"</span><span class="p">:</span> <span class="n">6</span><span class="p">,</span> <span class="kw">"wrong"</span><span class="p">:</span> <span class="n">1</span><span class="p">,</span> <span class="kw">"pending"</span><span class="p">:</span> <span class="n">5</span> <span class="p">}</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── SCORING ─────────── -->
+  <div class="section" id="scoring">
+    <div class="section-title">Sistema de Pontuação</div>
+    <table class="score-table">
+      <tr>
+        <th>Resultado</th>
+        <th>Descrição</th>
+        <th>Status</th>
+        <th>Pontos</th>
+      </tr>
+      <tr>
+        <td><strong>Placar exato</strong></td>
+        <td>Acertou o placar exato da partida (ex: apostou 2×1, terminou 2×1)</td>
+        <td><code>correct_exact</code></td>
+        <td><span class="pts pts-3">+25</span></td>
+      </tr>
+      <tr>
+        <td><strong>Vencedor + saldo</strong></td>
+        <td>Acertou o vencedor e o saldo de gols (ex: apostou 3×1, terminou 2×0 — ambos +2 de saldo)</td>
+        <td><code>correct_winner_and_diff</code></td>
+        <td><span class="pts pts-1">+15</span></td>
+      </tr>
+      <tr>
+        <td><strong>Vencedor ou empate</strong></td>
+        <td>Acertou quem venceu ou que seria empate, independente do placar</td>
+        <td><code>correct_winner</code></td>
+        <td><span class="pts pts-1">+10</span></td>
+      </tr>
+      <tr>
+        <td><strong>Pênaltis ⚽</strong></td>
+        <td>
+          Válido apenas no <strong>mata-mata</strong>. Acertou o vencedor nos pênaltis,
+          ou previu empate (placar igual) e o jogo foi para pênaltis.
+        </td>
+        <td><code>correct_penalty_winner</code></td>
+        <td><span class="pts pts-0" style="color:#a78bfa">+5</span></td>
+      </tr>
+      <tr>
+        <td><strong>Errou</strong></td>
+        <td>Não acertou nenhum critério</td>
+        <td><code>wrong</code></td>
+        <td><span class="pts pts-0">0</span></td>
+      </tr>
+      <tr>
+        <td><strong>Aguardando</strong></td>
+        <td>Jogo ainda não terminou</td>
+        <td><code>pending</code></td>
+        <td><span class="pts pts-0">—</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ─────────── TYPES ─────────── -->
+  <div class="section" id="types">
+    <div class="section-title">TypeScript Types</div>
+    <div class="types-grid">
+
+      <div class="type-card">
+        <div class="type-card-header">GameResponse</div>
+        <pre><span class="k">interface</span> <span class="t">GameResponse</span> <span class="p">{</span>
+  id<span class="p">:</span>             <span class="t">string</span>
+  date<span class="p">:</span>           <span class="t">Date</span>
+  stage<span class="p">:</span>          <span class="t">string</span>
+  group<span class="p">:</span>          <span class="t">string | null</span>
+  matchday<span class="p">:</span>       <span class="t">number | null</span>
+  homeTeam<span class="p">:</span>       <span class="t">TeamInfo</span>
+  awayTeam<span class="p">:</span>       <span class="t">TeamInfo</span>
+  teamsConfirmed<span class="p">:</span> <span class="t">boolean</span>
+  finished<span class="p">:</span>       <span class="t">boolean</span>
+  result<span class="p">:</span>         <span class="t">GameResult | null</span>
+  prediction<span class="p">:</span>    <span class="t">GamePrediction | null</span>
+<span class="p">}</span></pre>
+      </div>
+
+      <div class="type-card">
+        <div class="type-card-header">TeamInfo / GameResult</div>
+        <pre><span class="k">interface</span> <span class="t">TeamInfo</span> <span class="p">{</span>
+  name<span class="p">:</span> <span class="t">string | null</span>
+  flag<span class="p">:</span> <span class="t">string | null</span>
+<span class="p">}</span>
+
+<span class="k">interface</span> <span class="t">GameResult</span> <span class="p">{</span>
+  home<span class="p">:</span> <span class="t">number</span>
+  away<span class="p">:</span> <span class="t">number</span>
+<span class="p">}</span></pre>
+      </div>
+
+      <div class="type-card">
+        <div class="type-card-header">GamePrediction</div>
+        <pre><span class="k">type</span> <span class="t">PredictionStatus</span> <span class="p">=</span>
+  <span class="p">|</span> <span class="s">'pending'</span>
+  <span class="p">|</span> <span class="s">'correct_exact'</span>
+  <span class="p">|</span> <span class="s">'correct_winner_and_diff'</span>
+  <span class="p">|</span> <span class="s">'correct_winner'</span>
+  <span class="p">|</span> <span class="s">'correct_penalty_winner'</span>
+  <span class="p">|</span> <span class="s">'wrong'</span>
+
+<span class="k">interface</span> <span class="t">GamePrediction</span> <span class="p">{</span>
+  homeScore<span class="p">:</span> <span class="t">number</span>
+  awayScore<span class="p">:</span> <span class="t">number</span>
+  status<span class="p">:</span>    <span class="t">PredictionStatus</span>
+  points<span class="p">:</span>    <span class="t">number</span>
+<span class="p">}</span></pre>
+      </div>
+
+      <div class="type-card">
+        <div class="type-card-header">RankingEntry</div>
+        <pre><span class="k">interface</span> <span class="t">RankingEntry</span> <span class="p">{</span>
+  position<span class="p">:</span> <span class="t">number</span>
+  user<span class="p">:</span> <span class="p">{</span>
+    id<span class="p">:</span>      <span class="t">string</span>
+    name<span class="p">:</span>    <span class="t">string</span>
+    picture<span class="p">:</span> <span class="t">string</span>
+  <span class="p">}</span>
+  points<span class="p">:</span> <span class="t">number</span>
+  stats<span class="p">:</span> <span class="p">{</span>
+    exactScores<span class="p">:</span>    <span class="t">number</span>
+    correctWinners<span class="p">:</span> <span class="t">number</span>
+    wrong<span class="p">:</span>          <span class="t">number</span>
+    pending<span class="p">:</span>        <span class="t">number</span>
+  <span class="p">}</span>
+<span class="p">}</span></pre>
+      </div>
+
+      <div class="type-card">
+        <div class="type-card-header">PredictionResponse</div>
+        <pre><span class="k">interface</span> <span class="t">PredictionResponse</span> <span class="p">{</span>
+  id<span class="p">:</span>        <span class="t">string</span>
+  gameId<span class="p">:</span>    <span class="t">string</span>
+  homeScore<span class="p">:</span> <span class="t">number</span>
+  awayScore<span class="p">:</span> <span class="t">number</span>
+  status<span class="p">:</span>    <span class="t">PredictionStatus</span>
+  points<span class="p">:</span>    <span class="t">number</span>
+  createdAt<span class="p">:</span> <span class="t">Date</span>
+  updatedAt<span class="p">:</span> <span class="t">Date</span>
+<span class="p">}</span></pre>
+      </div>
+
+      <div class="type-card">
+        <div class="type-card-header">GamesSummaryResponse</div>
+        <pre><span class="k">interface</span> <span class="t">GamesSummaryResponse</span> <span class="p">{</span>
+  games<span class="p">:</span> <span class="t">GameResponse[]</span>
+  summary<span class="p">:</span> <span class="p">{</span>
+    total<span class="p">:</span>     <span class="t">number</span>
+    played<span class="p">:</span>    <span class="t">number</span>
+    remaining<span class="p">:</span> <span class="t">number</span>
+  <span class="p">}</span>
+<span class="p">}</span></pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─────────── ERRORS ─────────── -->
+  <div class="section" id="errors">
+    <div class="section-title">Erros</div>
+    <table class="status-table">
+      <tr><th>Status</th><th>Significado</th><th>Exemplo de resposta</th></tr>
+      <tr>
+        <td><span class="chip chip-400">400</span></td>
+        <td>Dados inválidos no body</td>
+        <td><code>{"message":"Validation error","errors":[...]}</code></td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-401">401</span></td>
+        <td>Token ausente, inválido ou expirado</td>
+        <td><code>{"message":"Authorization token required"}</code></td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-404">404</span></td>
+        <td>Recurso não encontrado</td>
+        <td><code>{"message":"Game not found"}</code></td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-409">409</span></td>
+        <td>Conflito de regra de negócio</td>
+        <td><code>{"message":"Cannot place a prediction: the match has already started"}</code></td>
+      </tr>
+      <tr>
+        <td><span class="chip chip-400">500</span></td>
+        <td>Erro interno do servidor</td>
+        <td><code>{"message":"Internal server error"}</code></td>
+      </tr>
+    </table>
+  </div>
+
+</main>
+</body>
+</html>
